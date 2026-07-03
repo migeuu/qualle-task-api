@@ -1,0 +1,36 @@
+import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { UseGuards } from '@nestjs/common';
+import { User } from './domain/user.entity';
+import { RegisterInput } from './dto/register.input';
+import { LoginInput } from './dto/login.input';
+import { AuthPayload } from './dto/auth-payload.type';
+import { RegisterUseCase } from './use-cases/register.use-case';
+import { LoginUseCase } from './use-cases/login.use-case';
+import { GetProfileUseCase } from './use-cases/get-profile.use-case';
+import { JwtAuthGuard } from '../shared/guards/jwt-auth.guard';
+import { CurrentUser } from '../shared/decorators/current-user.decorator';
+
+@Resolver()
+export class AuthResolver {
+  constructor(
+    private readonly registerUseCase: RegisterUseCase,
+    private readonly loginUseCase: LoginUseCase,
+    private readonly getProfileUseCase: GetProfileUseCase,
+  ) {}
+
+  @Mutation(() => AuthPayload)
+  async register(@Args('input') input: RegisterInput): Promise<AuthPayload> {
+    return this.registerUseCase.execute(input);
+  }
+
+  @Mutation(() => AuthPayload)
+  async login(@Args('input') input: LoginInput): Promise<AuthPayload> {
+    return this.loginUseCase.execute(input);
+  }
+
+  @Query(() => User)
+  @UseGuards(JwtAuthGuard)
+  async me(@CurrentUser() user: { sub: string }): Promise<User> {
+    return this.getProfileUseCase.execute(user.sub);
+  }
+}
