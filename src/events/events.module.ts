@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { PubSub } from 'graphql-subscriptions';
 import { EventsService } from './events.service';
+import { NotificationGateway } from './notification.gateway';
 
 const pubSubProvider = {
   provide: 'PUB_SUB',
@@ -20,7 +21,7 @@ const pubSubProvider = {
       verboseMemoryLeak: true,
     }),
   ],
-  providers: [pubSubProvider, EventsService],
-  exports: [pubSubProvider, EventsService],
+  providers: [pubSubProvider, EventsService, NotificationGateway],
+  exports: [pubSubProvider, EventsService, NotificationGateway],
 })
 export class EventsModule {}

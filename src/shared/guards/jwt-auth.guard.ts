@@ -1,24 +1,43 @@
 import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { GqlExecutionContext } from '@nestjs/graphql';
 import { JwtService } from '@nestjs/jwt';
+import { Reflector } from '@nestjs/core';
+import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-  constructor(private jwtService: JwtService) {}
+  constructor(
+    private jwtService: JwtService,
+    private reflector: Reflector,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const ctx = GqlExecutionContext.create(context);
-    const { req } = ctx.getContext();
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (isPublic) {
+      return true;
+    }
 
-    const authHeader = req.headers.authorization;
+    const ctx = GqlExecutionContext.create(context);
+    const gqlContext = ctx.getContext();
+
+    const authHeader =
+      gqlContext.req?.headers?.authorization ||
+      gqlContext.req?.headers?.Authorization ||
+      gqlContext.authorization;
+
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return false;
     }
 
     try {
-      const token = authHeader.split(' ')[1];
+      const token = authHeader.replace('Bearer ', '');
       const payload = this.jwtService.verify(token);
-      req.user = payload;
+      if (gqlContext.req) {
+        gqlContext.req.user = payload;
+      }
       return true;
     } catch {
       return false;

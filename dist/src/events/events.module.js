@@ -11,6 +11,7 @@ const common_1 = require("@nestjs/common");
 const event_emitter_1 = require("@nestjs/event-emitter");
 const graphql_subscriptions_1 = require("graphql-subscriptions");
 const events_service_1 = require("./events.service");
+const notification_gateway_1 = require("./notification.gateway");
 const pubSubProvider = {
     provide: 'PUB_SUB',
     useValue: new graphql_subscriptions_1.PubSub(),
@@ -31,8 +32,8 @@ exports.EventsModule = EventsModule = __decorate([
                 verboseMemoryLeak: true,
             }),
         ],
-        providers: [pubSubProvider, events_service_1.EventsService],
-        exports: [pubSubProvider, events_service_1.EventsService],
+        providers: [pubSubProvider, events_service_1.EventsService, notification_gateway_1.NotificationGateway],
+        exports: [pubSubProvider, events_service_1.EventsService, notification_gateway_1.NotificationGateway],
     })
 ], EventsModule);
 //# sourceMappingURL=events.module.js.map

@@ -3,6 +3,7 @@ import {
   Catch,
   ArgumentsHost,
   HttpException,
+  HttpStatus,
   Logger,
 } from '@nestjs/common';
 import { GqlArgumentsHost } from '@nestjs/graphql';
@@ -12,18 +13,28 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalExceptionFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost) {
-    const gqlHost = GqlArgumentsHost.create(host);
+    GqlArgumentsHost.create(host);
 
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
       const response = exception.getResponse();
 
-      this.logger.warn(`[${status}] ${exception.message}`);
+      const message =
+        typeof response === 'object' && response !== null
+          ? (response as Record<string, unknown>).message || exception.message
+          : exception.message;
 
-      return exception;
+      this.logger.warn(`[${status}] ${JSON.stringify(message)}`);
+
+      throw exception;
     }
 
-    this.logger.error('Unexpected error', exception instanceof Error ? exception.stack : '');
+    if (exception instanceof Error) {
+      this.logger.error(exception.message, exception.stack);
+      throw exception;
+    }
+
+    this.logger.error('Unknown exception type', String(exception));
     throw exception;
   }
 }

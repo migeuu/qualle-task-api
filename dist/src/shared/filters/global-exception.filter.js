@@ -13,14 +13,21 @@ const graphql_1 = require("@nestjs/graphql");
 let GlobalExceptionFilter = GlobalExceptionFilter_1 = class GlobalExceptionFilter {
     logger = new common_1.Logger(GlobalExceptionFilter_1.name);
     catch(exception, host) {
-        const gqlHost = graphql_1.GqlArgumentsHost.create(host);
+        graphql_1.GqlArgumentsHost.create(host);
         if (exception instanceof common_1.HttpException) {
             const status = exception.getStatus();
             const response = exception.getResponse();
-            this.logger.warn(`[${status}] ${exception.message}`);
-            return exception;
+            const message = typeof response === 'object' && response !== null
+                ? response.message || exception.message
+                : exception.message;
+            this.logger.warn(`[${status}] ${JSON.stringify(message)}`);
+            throw exception;
         }
-        this.logger.error('Unexpected error', exception instanceof Error ? exception.stack : '');
+        if (exception instanceof Error) {
+            this.logger.error(exception.message, exception.stack);
+            throw exception;
+        }
+        this.logger.error('Unknown exception type', String(exception));
         throw exception;
     }
 };

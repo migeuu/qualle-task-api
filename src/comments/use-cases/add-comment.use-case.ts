@@ -5,7 +5,10 @@ import { UserRepository } from '../../auth/repositories/user.repository';
 import { EventsService } from '../../events/events.service';
 import { Comment } from '../domain/comment.entity';
 import { CreateCommentInput } from '../dto/create-comment.input';
-import { TaskNotFoundException, UserNotFoundException } from '../../shared/exceptions/business.exceptions';
+import {
+  TaskNotFoundException,
+  UserNotFoundException,
+} from '../../shared/exceptions/business.exceptions';
 
 @Injectable()
 export class AddCommentUseCase {

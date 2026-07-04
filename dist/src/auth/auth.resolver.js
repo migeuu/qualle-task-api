@@ -24,6 +24,7 @@ const login_use_case_1 = require("./use-cases/login.use-case");
 const get_profile_use_case_1 = require("./use-cases/get-profile.use-case");
 const jwt_auth_guard_1 = require("../shared/guards/jwt-auth.guard");
 const current_user_decorator_1 = require("../shared/decorators/current-user.decorator");
+const public_decorator_1 = require("../shared/decorators/public.decorator");
 let AuthResolver = class AuthResolver {
     registerUseCase;
     loginUseCase;
@@ -46,6 +47,7 @@ let AuthResolver = class AuthResolver {
 exports.AuthResolver = AuthResolver;
 __decorate([
     (0, graphql_1.Mutation)(() => auth_payload_type_1.AuthPayload),
+    (0, public_decorator_1.Public)(),
     __param(0, (0, graphql_1.Args)('input')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [register_input_1.RegisterInput]),
@@ -53,6 +55,7 @@ __decorate([
 ], AuthResolver.prototype, "register", null);
 __decorate([
     (0, graphql_1.Mutation)(() => auth_payload_type_1.AuthPayload),
+    (0, public_decorator_1.Public)(),
     __param(0, (0, graphql_1.Args)('input')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [login_input_1.LoginInput]),

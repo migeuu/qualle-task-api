@@ -1,7 +1,7 @@
 import { OnGatewayConnection, OnGatewayDisconnect } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
-interface AuthenticatedSocket extends Socket {
+export interface AuthenticatedSocket extends Socket {
     userId?: string;
 }
 export declare class TaskGateway implements OnGatewayConnection, OnGatewayDisconnect {
@@ -32,4 +32,3 @@ export declare class TaskGateway implements OnGatewayConnection, OnGatewayDiscon
         message: string;
     }): void;
 }
-export {};

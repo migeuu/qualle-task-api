@@ -9,6 +9,7 @@ import { LoginUseCase } from './use-cases/login.use-case';
 import { GetProfileUseCase } from './use-cases/get-profile.use-case';
 import { JwtAuthGuard } from '../shared/guards/jwt-auth.guard';
 import { CurrentUser } from '../shared/decorators/current-user.decorator';
+import { Public } from '../shared/decorators/public.decorator';
 
 @Resolver()
 export class AuthResolver {
@@ -19,11 +20,13 @@ export class AuthResolver {
   ) {}
 
   @Mutation(() => AuthPayload)
+  @Public()
   async register(@Args('input') input: RegisterInput): Promise<AuthPayload> {
     return this.registerUseCase.execute(input);
   }
 
   @Mutation(() => AuthPayload)
+  @Public()
   async login(@Args('input') input: LoginInput): Promise<AuthPayload> {
     return this.loginUseCase.execute(input);
   }

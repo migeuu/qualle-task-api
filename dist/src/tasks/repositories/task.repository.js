@@ -41,6 +41,8 @@ let TaskRepository = class TaskRepository {
             where.status = filter.status;
         if (filter?.priority)
             where.priority = filter.priority;
+        if (filter?.dueDate)
+            where.dueDate = filter.dueDate;
         const [items, total] = await this.repo.findAndCount({
             where,
             relations: ['creator', 'assignees'],
